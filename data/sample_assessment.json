@@ -1,0 +1,11 @@
+{
+  "system": {"system_id": "SYS-01", "name": "Personal Data Case Management System", "data_categories": ["contact details", "case records"]},
+  "controls": [
+    {"control_id": "CTRL-ACCESS", "title": "Access control", "description": "Restrict access to authorized roles.", "applicability_note": "Human assessor confirms applicability.", "evidence_examples": ["role matrix"]},
+    {"control_id": "CTRL-BACKUP", "title": "Backup and recovery", "description": "Protect and test recoverability of data.", "applicability_note": "Human assessor confirms applicability.", "evidence_examples": ["restore test record"]}
+  ],
+  "risks": [
+    {"risk_id": "R-01", "scenario": "Unauthorized access to case records", "data_category": "case records", "control_id": "CTRL-ACCESS", "likelihood": 3, "impact": 4, "recommended_action": "Review role assignments and access logs."},
+    {"risk_id": "R-02", "scenario": "Loss of records after infrastructure failure", "data_category": "case records", "control_id": "CTRL-BACKUP", "likelihood": 2, "impact": 5, "recommended_action": "Run a documented restore test."}
+  ]
+}
