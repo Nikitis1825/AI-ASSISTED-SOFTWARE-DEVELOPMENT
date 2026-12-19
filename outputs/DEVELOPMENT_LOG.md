@@ -2,7 +2,7 @@
 
 | Date/time | Task | Acceptance criteria | AI tool/model | Approach | Context provided | Implementation min | Verification min | Correction min | Defects | Decision and verification | Commit |
 |---|---|---|---|---|---|---:|---:|---:|---|---|---|
-| YYYY-MM-DD HH:MM | Project definition | AC-1..AC-10 | — | Human planning | Assignment PDF and thesis topic | — | — | — | — | Risk formula and scope agreed | — |
+| 2026-12-19 14:30 | Project definition | AC-1..AC-10 | — | Human planning | Assignment PDF and thesis topic | — | — | — | — | Risk formula and scope agreed | — |
 
 ## Interaction archive
 Save each significant prompt and the full unedited AI response in a separate dated file. For Week 2 experiments, preserve A and B prompts/responses and implementation snapshots before corrections.
@@ -16,3 +16,14 @@ Save each significant prompt and the full unedited AI response in a separate dat
 - Timing: not recorded during the initial implementation; do not estimate retroactively.
 - Git identity in the commit shown to the assistant was `Nikita <твой-email>`; correct author email should be configured for future commits if desired.
 - `.gitignore` added afterward for Python cache files and generated report. This housekeeping change still needs a local commit.
+
+## Comparative experiment and integration update
+
+- Frozen Scenario A and B responses supplied by student; reported model label: Sonnet 5.5.
+- Student-reported first-response times: A 6 seconds; B 12 seconds. These are generation times only.
+- Exploratory common suite: A passed 9/9; B passed 9/9. Six supplementary probes showed shared handling of duplicates, out-of-range score, non-iterable input, and large budget; differed on lexical tie selection and whitespace-only identifiers.
+- The prompt conditions were not identical except for context: B included additional requirements. This confounds attribution of any behavioral difference to context alone.
+- Integrated B-style `prioritize_actions` in `src/assessment.py`; added eight tests in `tests/test_prioritize_actions.py`.
+- Full suite after integration: 14 tests passed.
+- Full implementation, verification and correction times were not measured; do not infer them from response seconds.
+- Draft report saved as `outputs/EXPERIMENT_REPORT_DRAFT.md`.
