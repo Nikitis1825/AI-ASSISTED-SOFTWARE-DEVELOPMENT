@@ -15,7 +15,7 @@ Save each significant prompt and the full unedited AI response in a separate dat
 - Output spot check: sample report contains two risks, scores 12 and 10, both High; band totals sum to two.
 - Timing: not recorded during the initial implementation; do not estimate retroactively.
 - Git identity in the commit shown to the assistant was `Nikita <твой-email>`; correct author email should be configured for future commits if desired.
-- `.gitignore` added afterward for Python cache files and generated report. This housekeeping change still needs a local commit.
+- `.gitignore` was added and included in the student-reported GitHub commit.
 
 ## Comparative experiment and integration update
 
@@ -26,4 +26,5 @@ Save each significant prompt and the full unedited AI response in a separate dat
 - Integrated B-style `prioritize_actions` in `src/assessment.py`; added eight tests in `tests/test_prioritize_actions.py`.
 - Full suite after integration: 14 tests passed.
 - Full implementation, verification and correction times were not measured; do not infer them from response seconds.
-- Draft report saved as `outputs/EXPERIMENT_REPORT_DRAFT.md`.
+- Completed report saved as `outputs/EXPERIMENT_REPORT.md`; unavailable elapsed-time measurements are explicitly marked as not recorded.
+
