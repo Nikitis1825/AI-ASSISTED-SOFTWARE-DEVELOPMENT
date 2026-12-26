@@ -1,0 +1,102 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{navy}{HTML}{20304A}
+\hypersetup{colorlinks=true,urlcolor=navy}
+\pagestyle{fancy}\fancyhf{}\lhead{Context Engineering Experiment}\rhead{Risk Assessment Prototype}\cfoot{\thepage}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\begin{document}
+\begin{titlepage}\centering\vspace*{1.4in}
+{\Huge\bfseries\color{navy} Evaluating Project Context in AI-Assisted Development\par}
+\vspace{0.35in}{\Large A Comparative Experiment on Risk-Remediation Prioritization\par}
+\vspace{0.8in}\rule{0.8\textwidth}{0.6pt}\par\vspace{0.4in}
+{\large Practical Assignment 1\\Context Engineering and AI-Assisted Development\par}
+\vfill
+{\large Student: Nikita\\Reported model: Sonnet 5.5\\Date: 19 December 2026\par}
+\vspace{0.5in}
+\end{titlepage}
+\section*{Abstract}
+This report examines how project context relates to an AI-generated implementation of a budget-constrained risk-remediation function. Two first responses attributed by the student to Sonnet 5.5 were compared. Scenario A received the task alone; Scenario B received the task plus project information and additional implementation constraints. The reported first-response times were 6 seconds and 12 seconds. Both solutions use dynamic programming for the 0/1 knapsack problem. Both passed nine shared exploratory checks. They differed in tie handling and validation of blank identifiers. Since B also received additional requirements, the experiment does not isolate context alone. Full implementation, verification, and correction times were not recorded. The results support only a narrow descriptive comparison.
+\section{Introduction}
+AI coding assistants can produce software from a natural-language task, but the usefulness of generated code depends on correctness and fit with an existing project. This assignment explores whether additional project context can influence generated code quality.
+
+The project is an educational prototype for risk-oriented assessment of information systems in the area of personal-data protection. It validates system and risk data, computes scores from human-assigned likelihood and impact ratings, assigns risk bands, orders risks, and produces a Markdown report. It does not determine legal compliance.
+
+The research question is: \textit{How does additional project context affect the correctness and integration suitability of AI-generated code for a defined implementation task?}
+\section{Project and Experimental Function}
+The function under study, \texttt{prioritize\_actions(risks, budget)}, selects remediation actions to maximize the sum of risk scores while ensuring the selected costs do not exceed a budget. Each action may be selected at most once, making this a 0/1 knapsack problem.
+
+Scenario A's response uses total score as its dynamic-programming state and records the minimum cost needed to reach each score. Scenario B uses budget cost as its state and records the maximum score reachable at each exact cost. Both methods can produce exact solutions for integer values; their complexity depends on different input dimensions.
+
+The response interfaces differ. A returns a tuple containing selected IDs and total cost. B returns a mapping with \texttt{selected\_ids} and \texttt{total\_cost}. Both responses were frozen before evaluation and were not retrospectively corrected.
+\section{Experimental Design}
+The student reported Sonnet 5.5 for both runs. Scenario A received only the task. Scenario B received the same task together with project structure, component responsibilities, scoring and validation conventions, and additional requirements on tie behavior, input immutability, edge cases, and the intended module.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}XX}
+\toprule
+ & Scenario A & Scenario B\\\midrule
+Context & Task description only & Task plus project details and extra implementation constraints\\
+First-response time & 6 seconds & 12 seconds\\
+Algorithm & Dynamic programming by total score & Dynamic programming by budget cost\\
+Testing before response freeze & Not reported & Not reported\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The design has a confound: the prompts differed in more than context quantity. B received explicit requirements not stated in A. Thus any behavioral differences may be caused by those extra requirements as well as the context. The exact backend version and generation settings were not independently verified; the model label is student-reported.
+\section{Testing Method}
+The two frozen responses were placed in separate files and exercised without correction. The common exploratory suite included nine checks: ordinary optimal selection; unaffordable candidates; empty candidates; zero budget; exact budget; a case defeating a greedy choice; Boolean score rejection; Boolean budget rejection; and input immutability.
+
+Both implementations passed all nine. Six supplementary probes checked tied optimal choices, duplicate IDs, blank IDs, out-of-range scores, non-iterable input, and a very large budget. Both handled duplicate IDs, out-of-range scores, non-iterable input, and large budgets. Both returned an optimal result in the tie case, but chose different IDs: A retained input-order preference and B chose the lexically earlier ID. A accepted a whitespace-only ID, whereas B rejected it.
+
+The original task did not define the expected behavior for blank identifiers or the exact tie rule. These observations are therefore reported as differences, not retroactively scored as failures. An earlier evaluation suite had been exposed in an assistant conversation and was not treated as blind evaluation data. The current checks are exploratory and hand-selected.
+\section{Results}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Measure & A & B\\\midrule
+Shared exploratory checks passed & 9/9 (100\%) & 9/9 (100\%)\\
+Supplementary probes & 4 shared behaviors; 2 differences & 4 shared behaviors; 2 differences\\
+Reported first-response generation time & 6 s & 12 s\\
+Full implementation time & Not recorded & Not recorded\\
+Verification time & Not recorded & Not recorded\\
+Correction time & Not recorded & Not recorded\\
+Distinct defects against a predeclared common specification & Not determined & Not determined\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xbar,bar width=9pt,width=.82\textwidth,height=4.2cm,xmin=0,xmax=100,xtick={0,25,50,75,100},xlabel={Passed exploratory checks (\%)},symbolic y coords={Scenario B,Scenario A},ytick=data,nodes near coords,enlarge y limits=.35]
+\addplot[fill=navy] coordinates {(100,Scenario A) (100,Scenario B)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 1. Each response passed 9 of 9 shared exploratory checks. This small suite is not a broad benchmark.\end{center}
+
+The bars show equal pass rates for the common checks. The generation times are shown in the table and are not total development times. No pass-rate advantage was established for either response in the shared suite.
+\section{Integration and Regression Verification}
+The B-style implementation was integrated into \texttt{src/assessment.py}. It validates candidate records, rejects Boolean values where integers are required, caps the dynamic-programming cost dimension, avoids mutating inputs, and uses documented deterministic tie-breaking. Eight tests were added for optimization, empty and zero-budget cases, tie behavior, immutability, invalid inputs, and large budgets.
+
+The complete project suite was run after integration: 14 tests passed, consisting of the original six prototype tests and eight tests for the new function. The optimizer remains a separate utility and is not wired into the baseline report workflow. Selection of B was an engineering choice based on explicit validation and deterministic behavior; the core shared checks alone did not show a correctness advantage.
+\section{Discussion and Limitations}
+Both solutions independently selected dynamic programming and produced optimal selections in all common cases tested. B makes more validation and tie behavior explicit. A uses a score-indexed state, while B uses a cost-indexed state capped by the total candidate cost. These observations apply only to the supplied task and selected examples.
+
+The experiment is limited by one task, one student-reported model label, a small hand-selected test suite, and unverified generation settings. The B prompt contained extra requirements, so context was not the only independent-variable difference. The only recorded times are the reported waits for the first responses. Full implementation, verification, and correction durations were not measured, and cannot be reliably reconstructed. The experiment therefore does not support a strong causal claim that extra context improved code quality.
+\section{Conclusion}
+For this experiment, both AI responses correctly solved the core optimization examples checked. Scenario B offered more explicit input validation and deterministic tie handling and was chosen for integration. The shared test pass rates were equal at 9/9. The observed behavioral differences are descriptive, not proof of superiority, because B received additional requirements and the exploratory suite was small.
+
+A repeat study should keep the task text identical, vary only the context, define an evaluation suite before prompting, record model settings, and measure implementation, verification, and correction time separately. The conclusion is limited to this prototype and run; additional context does not guarantee better output in every task.
+\section*{Reproducibility Record}
+Reported model label: Sonnet 5.5. Student-reported first-response times: A = 6 seconds; B = 12 seconds. Initial prototype development tests: 6 passed. Full suite after integration: 14 passed. Full implementation, verification, and correction times: not recorded. No unavailable values have been estimated or fabricated.
+\end{document}

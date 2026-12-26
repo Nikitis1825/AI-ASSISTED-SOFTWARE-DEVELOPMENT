@@ -111,3 +111,25 @@ def prioritize_actions(risks, budget):
             selected.append(risk_id)
             remaining_cost -= cost
     return {"selected_ids": selected, "total_cost": best_cost}
+
+
+def prioritization_markdown(result):
+    """Render the structured prioritization result as a Markdown section."""
+    lines = ["## Budget-based action prioritization", "",
+             "| Action ID | Cost |", "|---|---:|"]
+    lines.extend("| {} | {} |".format(str(rid).replace("|", "\\|"), "") for rid in result["selected_ids"])
+    if not result["selected_ids"]:
+        lines.append("| — | — |")
+    lines.extend(["", "Total cost: {}  ".format(result["total_cost"]),
+                  "Total value: {}  ".format(result["total_value"]),
+                  "Remaining budget: {}".format(result["remaining_budget"]), ""])
+    return "\n".join(lines)
+
+
+def prioritize_actions_report(risks, budget):
+    """Reporter adapter; standalone until a budget input is added to src.main."""
+    result = prioritize_actions(risks, budget)
+    by_id = {risk["id"]: risk for risk in risks}
+    value = sum(by_id[rid]["score"] for rid in result["selected_ids"])
+    return {"selected_ids": result["selected_ids"], "total_cost": result["total_cost"],
+            "total_value": value, "remaining_budget": budget - result["total_cost"]}

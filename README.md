@@ -1,30 +1,29 @@
-# Risk-oriented personal data protection assessment prototype
+﻿# Risk-oriented personal data protection assessment prototype
 
-Educational decision-support prototype for organizing system risks and prioritizing follow-up actions. It does not issue a legal compliance opinion. Likelihood and impact are human-assigned ratings from 1 (low) to 5 (very high); score = likelihood × impact.
+Educational decision-support prototype; not a legal compliance opinion.
 
-## Run
-
-Requires Python 3.10 or later; no third-party packages.
+## Requirements and setup
+Python 3.9 or later; the source uses Python 3.9-compatible syntax. Core app has no third-party dependencies. The supplied verification run used Python 3.15.0 and pytest 9.2.0 (23 passed in 0.13s). Install pytest in your environment to run acceptance tests.
 
 ```powershell
 py -m src.main --input data/sample_assessment.json --output report.md
+py -m pytest -v
 ```
 
-The prototype validates input, calculates transparent risk scores, sorts by score descending (then impact descending, then risk ID ascending), and writes a Markdown report plus band counts.
+The CLI loads JSON, validates controls and risks, scores likelihood × impact, and writes Markdown. The PA2 prioritizer can be called from Python:
+
+```python
+from src.assessment import prioritize_actions, prioritize_actions_report, prioritization_markdown
+items = [{"id": "A1", "score": 12, "cost": 4}]
+result = prioritize_actions_report(items, 5)
+print(prioritization_markdown(result))
+```
 
 ## Components
+`src/catalog.py` validates controls; `src/assessment.py` validates/scorers risks and provides PA2 prioritization; `src/report.py` builds the existing assessment report; `src/main.py` connects the existing JSON workflow. The budget adapter is standalone because the current input schema has no candidate-action budget.
 
-- `src/catalog.py`: validates control catalog records.
-- `src/assessment.py`: validates risks, scores and orders them.
-- `src/report.py`: builds a report from already-scored records.
-- `src/main.py`: loads JSON and connects the components.
+## PA2 documentation
+See `docs/specification.md`, `docs/adr-001-prioritization-architecture.md`, `docs/architecture-and-threat-model.md`, `docs/verification-results.md`, `docs/development-log.md`, and `docs/report-pa2.md`.
 
-JSON interfaces are illustrated in `data/sample_assessment.json`. The experimental prioritization algorithm considering control effectiveness and implementation effort is intentionally not implemented in this initial version.
+Historical PA1 notes remain in `outputs/DEVELOPMENT_LOG.md`.
 
-## Development tests
-
-Run `py -m unittest discover -s tests` after implementing. Development tests are safe to share with the AI. Evaluation cases are kept in the separate private file `outputs/PRIVATE_EVALUATION_TESTS.md`; do not provide it to the AI during the Week 2 comparison.
-
-## Risk bands
-
-1–4 Low; 5–9 Moderate; 10–16 High; 17–25 Critical.
